@@ -107,7 +107,7 @@ td.title{min-width:280px;max-width:460px}
 <h3>機関の FWCI は「論文 FWCI の算術平均」</h3>
 <p>Elsevier の SciVal などで示される機関の FWCI は、その機関が関わった論文の FWCI を単純に平均したものです。平均であることから、次の性質があります。</p>
 <ul>
-<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で、ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く、1 を下回るのが普通です。中央値が 1 未満でも、それだけで「低い」とは言えません。</li>
+<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で、ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く、1 を下回るのが普通です。SciVal の公式ヘルプでも、論文 FWCI の中央値（Median FWCI）の世界全体の値は 0.4 と説明されています（“the world average of 0.4”。<a href="https://www.elsevier.support/scival/answer/scival-metric-what-is-the-median-fieldweighted-citation-impact" target="_blank" rel="noopener">SciVal Metric: What is the Median Field-Weighted Citation Impact (FWCI)?</a>、SciVal Support Center、2024年11月15日更新）。Scopus のデータによる値なので OpenAlex にそのまま当てはまるとは限りませんが、中央値が 1 未満でも、それだけで「低い」とは言えません。</li>
 <li><strong>論文数が少ない機関ほど、少数の論文で平均が大きく動く。</strong>1本の論文が平均に与える影響はおおよそ「その論文の FWCI ÷ 機関の論文数」です。例えば FWCI 500 の論文が1本あると、論文 1,000 本の機関では平均が約 0.5 上がりますが、10,000 本の機関では約 0.05 です。</li>
 <li><strong>大規模共著論文はまるごと数えられる。</strong>数百〜数千名が著者に並ぶ国際共同研究（疾病負荷研究、大型ゲノム研究、診療ガイドラインなど）は極端に引用されやすい一方、各機関の貢献はごく一部です。それでも平均 FWCI では、著者が1名参加しているだけの機関にも論文1本分がそのまま加わります（フルカウント）。</li>
 <li><strong>直近の論文は値が不安定。</strong>被引用は出版年を含む4年間で数えるため、出版から日が浅い論文の FWCI は暫定値で、今後大きく変わることがあります。</li>
@@ -232,7 +232,12 @@ const API = "https://api.openalex.org";
 const LARGE = 100; // この著者数以上を「大規模共著」とみなす（一覧取得では著者が最大100名で打ち切られるので、該当論文は個別に取り直す）
 const SELECT = "id,doi,display_name,publication_year,type,fwci,cited_by_count,citation_normalized_percentile,authorships,primary_location,primary_topic";
 const $ = s => document.querySelector(s);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* 中止ボタン（signal）で待ち時間も打ち切れる sleep */
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Aborted", "AbortError")); }, {once:true});
+});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortId = id => String(id || "").split("/").pop().toUpperCase();
 const f2 = x => Number.isFinite(x) ? x.toFixed(2) : "–";
@@ -250,8 +255,18 @@ for (const id of ["yFrom","yTo","topn","apikey","mailto"]) {
 }
 $("#lineage").checked = store.get("lineage", false);
 $("#lineage").addEventListener("change", e => store.set("lineage", e.target.checked));
+/* 文献タイプの選択。選択肢にない組み合わせ（URL で指定された場合）は選択肢を追加する。不正な値なら選択を変えない */
+function selectType(t, allowCustom){
+  let r = [...document.querySelectorAll("input[name=types]")].find(x => x.value === t);
+  if (!r && allowCustom && /^[a-z-]+(\|[a-z-]+)*$/.test(t)){
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="radio" name="types" value="${esc(t)}"> ${esc(t.replace(/\|/g, " + "))}（URL で指定）`;
+    $("#typeRadio").append(lab); r = lab.querySelector("input");
+  }
+  if (r) r.checked = true;
+}
 const savedType = store.get("types", null);
-if (savedType != null) for (const r of document.querySelectorAll("input[name=types]")) r.checked = r.value === savedType;
+if (savedType != null) selectType(savedType, false);
 $("#typeRadio").addEventListener("change", e => store.set("types", e.target.value));
 
 /* 機関リスト: {id, name} */
@@ -261,7 +276,7 @@ const qs = new URLSearchParams(location.search);
 if (qs.get("ids")) insts = qs.get("ids").split(/[,|\s]+/).filter(Boolean).map(id => ({id:shortId(id), name:""})).filter(x => /^I\d+$/.test(x.id));
 if (qs.get("from")) $("#yFrom").value = qs.get("from");
 if (qs.get("to")) $("#yTo").value = qs.get("to");
-if (qs.has("types")) for (const r of document.querySelectorAll("input[name=types]")) r.checked = r.value === qs.get("types");
+if (qs.has("types")) selectType(qs.get("types"), true);
 if (qs.has("lineage")) $("#lineage").checked = qs.get("lineage") === "1";
 function renderChips(){
   store.set("insts", insts);
@@ -305,11 +320,11 @@ async function apiGet(path, params, signal){
     try { r = await fetch(url, {signal}); }
     catch(e){
       if (e.name === "AbortError") throw e;
-      if (a < 4){ await sleep(wait); wait *= 2; continue; }
+      if (a < 4){ await sleep(wait, signal); wait *= 2; continue; }
       throw new Error("OpenAlex に接続できませんでした。ネットワーク接続を確認してください。");
     }
     if (r.ok) return r.json();
-    if ([429,500,502,503,504].includes(r.status) && a < 4){ await sleep(wait); wait *= 2; continue; }
+    if ([429,500,502,503,504].includes(r.status) && a < 4){ await sleep(wait, signal); wait *= 2; continue; }
     const body = (await r.text()).slice(0, 300);
     throw new Error(`OpenAlex API エラー ${r.status}: ${body}`);
   }
@@ -372,7 +387,7 @@ async function fetchWorks(ids, years, types, lineage, onProgress, signal){
     if (!res.length || works.length >= total) break;
     if (useCursor){ if (!data.meta?.next_cursor) break; params.cursor = data.meta.next_cursor; }
     else params.page++;
-    await sleep(120);
+    await sleep(120, signal);
   }
   return {works, filter: filt.join(","), keyless: !useCursor};
 }
@@ -435,7 +450,7 @@ async function run(){
   const y1 = parseInt($("#yFrom").value, 10), y2 = parseInt($("#yTo").value, 10);
   if (!ids.length){ $("#status").textContent = "機関 ID を1つ以上指定してください。"; return; }
   if (!(y1 <= y2)){ $("#status").textContent = "出版年の範囲を確認してください。"; return; }
-  const types = document.querySelector("input[name=types]:checked").value;
+  const types = document.querySelector("input[name=types]:checked")?.value ?? "";
   const lineage = $("#lineage").checked;
   ctl = new AbortController();
   $("#runBtn").disabled = true; $("#stopBtn").disabled = false;
@@ -454,7 +469,7 @@ async function run(){
       $("#prog div").style.width = (100*(i+1)/trunc.length) + "%";
       const full = await apiGet(`/works/${shortId(trunc[i].id)}`, {select: "id,authorships"}, ctl.signal);
       if (full.authorships?.length) trunc[i].authorships = full.authorships;
-      await sleep(100);
+      await sleep(100, ctl.signal);
     }
     const seen = new Set(), tset = new Set(ids);
     const rows = [];
@@ -477,9 +492,9 @@ function render(R){
   const withF = rows.filter(r => r.fwci != null).sort((a,b) => b.fwci - a.fwci);
   const fv = withF.map(r => r.fwci);
   const topn = Math.max(5, Math.min(500, parseInt($("#topn").value, 10) || 50));
-  const nameList = insts.map(x => x.name ? `${x.name} (${x.id})` : x.id).join(" ＋ ");
+  const nameList = R.ids.map(id => { const x = insts.find(y => y.id === id); return x?.name ? `${x.name} (${id})` : id; }).join(" ＋ ");
   const shareUrl = location.href.split("?")[0] + "?" + conditionQuery(R.ids, R.y1, R.y2, R.types, R.lineage) + "&run=1";
-  const typeLabel = R.types ? R.types.replace("|", " + ") : "すべて";
+  const typeLabel = R.types ? R.types.replace(/\|/g, " + ") : "すべて";
 
   // 頑健性: 上位k本を除いた平均
   const dropRows = [1,3,5,10,20,50].filter(k => k < fv.length).map(k => {
