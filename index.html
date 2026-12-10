@@ -107,12 +107,12 @@ td.title{min-width:280px;max-width:460px}
 <h3>機関の FWCI は「論文 FWCI の算術平均」</h3>
 <p>Elsevier の SciVal などで示される機関の FWCI は、その機関が関わった論文の FWCI を単純に平均したものです。平均であることから、次の性質があります。</p>
 <ul>
-<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で、ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く、1 を下回るのが普通です。SciVal の公式ヘルプでも、論文 FWCI の中央値（Median FWCI）の世界全体の値は 0.4 と説明されています（“the world average of 0.4”。<a href="https://www.elsevier.support/scival/answer/scival-metric-what-is-the-median-fieldweighted-citation-impact" target="_blank" rel="noopener">SciVal Metric: What is the Median Field-Weighted Citation Impact (FWCI)?</a>、SciVal Support Center、2024年11月15日更新）。Scopus のデータによる値なので OpenAlex にそのまま当てはまるとは限りませんが、中央値が 1 未満でも、それだけで「低い」とは言えません。</li>
+<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で、ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く、1 を下回るのが普通です。SciVal の公式ヘルプでも、論文 FWCI の中央値（Median FWCI）の世界全体の値は 0.4 程度と説明されています（“the world average of 0.4”。<a href="https://www.elsevier.support/scival/answer/scival-metric-what-is-the-median-fieldweighted-citation-impact" target="_blank" rel="noopener">SciVal Metric: What is the Median Field-Weighted Citation Impact (FWCI)?</a>、SciVal Support Center、2024年11月15日更新）。Scopus のデータによる値なので OpenAlex などの他のDBで算出した値にそのまま当てはまるとは限りませんが、同様の傾向はどの FWCI にも生じるので、FWCIが 1 未満（平均以下）だからといって、FWCIが「低い」とは言えません。</li>
 <li><strong>論文数が少ない機関ほど、少数の論文で平均が大きく動く。</strong>1本の論文が平均に与える影響はおおよそ「その論文の FWCI ÷ 機関の論文数」です。例えば FWCI 500 の論文が1本あると、論文 1,000 本の機関では平均が約 0.5 上がりますが、10,000 本の機関では約 0.05 です。</li>
 <li><strong>大規模共著論文はまるごと数えられる。</strong>数百〜数千名が著者に並ぶ国際共同研究（疾病負荷研究、大型ゲノム研究、診療ガイドラインなど）は極端に引用されやすい一方、各機関の貢献はごく一部です。それでも平均 FWCI では、著者が1名参加しているだけの機関にも論文1本分がそのまま加わります（フルカウント）。</li>
 <li><strong>直近の論文は値が不安定。</strong>被引用は出版年を含む4年間で数えるため、出版から日が浅い論文の FWCI は暫定値で、今後大きく変わることがあります。</li>
 </ul>
-<p>このため、機関の FWCI は平均だけでなく、中央値、被引用上位10%論文の割合、上位論文や大規模共著を除いた平均と並べて読むことをおすすめします。</p>
+<p>このため、機関の FWCI は、平均だけでなく、中央値、被引用上位10%論文の割合、上位論文や大規模共著を除いた平均、機関の論文規模なども加味しながらその意味を考える必要があります。（機関 FWCI（平均） の数値一つだけを取り上げて何か言えると思うのは、はっきり言えば愚かです。）</p>
 
 <h3>OpenAlex の FWCI</h3>
 <ul>
@@ -129,7 +129,7 @@ td.title{min-width:280px;max-width:460px}
 <li>機関の範囲（附属病院・研究所を含むか、所属表記の名寄せ）。各データベースの機関定義によります。</li>
 <li>集計した時点（被引用は日々増えます）</li>
 </ul>
-<p>このツールで確かめられるのは、公表された値そのものではなく、「平均が少数の論文に押し上げられていないか」「どの分野・どの論文が効いているか」といった<strong>構造</strong>です。</p>
+<p>このツールで確かめられるのは、「平均が少数の論文に押し上げられていないか」「どの分野・どの論文が強みになっているか」といった、表に出ている単純な数値のいわば、"内幕"です。</p>
 
 <h3>機関の指定について</h3>
 <ul>
