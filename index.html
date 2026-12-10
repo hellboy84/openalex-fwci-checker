@@ -93,7 +93,7 @@ td.title{min-width:280px;max-width:460px}
 <body>
 <main>
 <h1>OpenAlex FWCI チェッカー</h1>
-<p class="lead">機関を指定して、OpenAlex が論文ごとに付けている FWCI（Field-Weighted Citation Impact）を集め、機関の「平均 FWCI」が何に支えられているか（分野・出版年・少数の高被引用論文・大規模共著）を確認するツールです。データはブラウザから OpenAlex API に直接問い合わせて取得します。サーバーへの登録やインストールは不要です。</p>
+<p class="lead">機関を指定して，OpenAlex が論文ごとに付けている FWCI（Field-Weighted Citation Impact）を集め，機関の「平均 FWCI」が何に支えられているか（分野・出版年・少数の高被引用論文・大規模共著）を確認するツールです。データはブラウザから OpenAlex API に直接問い合わせて取得します。サーバーへの登録やインストールは不要です。</p>
 <p class="small muted" style="margin:-12px 0 20px">公開者 S. Hashimoto（2026）・ライセンス <a href="https://github.com/hellboy84/openalex-fwci-checker/blob/main/LICENSE" target="_blank" rel="noopener">CC0 1.0</a>・<a href="https://github.com/hellboy84/openalex-fwci-checker" target="_blank" rel="noopener">GitHub リポジトリ</a></p>
 
 <!-- ============ 解説 ============ -->
@@ -102,50 +102,50 @@ td.title{min-width:280px;max-width:460px}
 <summary><strong>FWCI とは？ 機関の FWCI をどう読むか（はじめに読む）</strong></summary>
 
 <h3>FWCI（Field-Weighted Citation Impact）</h3>
-<p>1本の論文について「実際の被引用数 ÷ 同じ出版年・同じ分野・同じ文献タイプの論文が世界平均で受ける被引用数（期待値）」を計算した値です。1.0 が世界平均、2.0 なら平均の2倍引用されていることになります。分野ごとの引用慣行の違い（医学は多く、数学や人文学は少ない、など）や、出版からの経過年数の違いをならして比べられるようにした指標です。</p>
+<p>1本の論文について「実際の被引用数 ÷ 同じ出版年・同じ分野・同じ文献タイプの論文が世界平均で受ける被引用数（期待値）」を計算した値です。1.0 が世界平均，2.0 なら平均の2倍引用されていることになります。分野ごとの引用慣行の違い（医学は多く，数学や人文学は少ない，など）や，出版からの経過年数の違いをならして比べられるようにした指標です。</p>
 
 <h3>機関の FWCI は「論文 FWCI の算術平均」</h3>
-<p>Elsevier の SciVal などで示される機関の FWCI は、その機関が関わった論文の FWCI を単純に平均したものです。平均であることから、次の性質があります。</p>
+<p>Elsevier の SciVal などで示される機関の FWCI は，その機関が関わった論文の FWCI を単純に平均したものです。平均であることから，次の性質があります。</p>
 <ul>
-<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で、ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く、1 を下回るのが普通です。SciVal の公式ヘルプでも、論文 FWCI の中央値（Median FWCI）の世界全体の値は 0.4 程度と説明されています（“the world average of 0.4”。<a href="https://www.elsevier.support/scival/answer/scival-metric-what-is-the-median-fieldweighted-citation-impact" target="_blank" rel="noopener">SciVal Metric: What is the Median Field-Weighted Citation Impact (FWCI)?</a>、SciVal Support Center、2024年11月15日更新）。Scopus のデータによる値なので OpenAlex などの他のDBで算出した値にそのまま当てはまるとは限りませんが、同様の傾向はどの FWCI にも生じるので、FWCIが 1 未満（平均以下）だからといって、FWCIが「低い」とは言えません。</li>
-<li><strong>論文数が少ない機関ほど、少数の論文で平均が大きく動く。</strong>1本の論文が平均に与える影響はおおよそ「その論文の FWCI ÷ 機関の論文数」です。例えば FWCI 500 の論文が1本あると、論文 1,000 本の機関では平均が約 0.5 上がりますが、10,000 本の機関では約 0.05 です。</li>
-<li><strong>大規模共著論文はまるごと数えられる。</strong>数百〜数千名が著者に並ぶ国際共同研究（疾病負荷研究、大型ゲノム研究、診療ガイドラインなど）は極端に引用されやすい一方、各機関の貢献はごく一部です。それでも平均 FWCI では、著者が1名参加しているだけの機関にも論文1本分がそのまま加わります（フルカウント）。</li>
-<li><strong>直近の論文は値が不安定。</strong>被引用は出版年を含む4年間で数えるため、出版から日が浅い論文の FWCI は暫定値で、今後大きく変わることがあります。</li>
+<li><strong>分布が大きく偏っている。</strong>大半の論文は FWCI 1 未満で，ごく一部の論文が数十〜数百の値をとります。そのため中央値は平均よりかなり低く，1 を下回るのが普通です。SciVal の公式ヘルプでも，論文 FWCI の中央値（Median FWCI）の世界全体の値は 0.4 程度と説明されています（“the world average of 0.4”。<a href="https://www.elsevier.support/scival/answer/scival-metric-what-is-the-median-fieldweighted-citation-impact" target="_blank" rel="noopener">SciVal Metric: What is the Median Field-Weighted Citation Impact (FWCI)?</a>，SciVal Support Center，2024年11月15日更新）。Scopus のデータによる値なので OpenAlex などの他の DB で算出した値にそのまま当てはまるとは限りませんが，同様の傾向はどの FWCI にも生じるので，FWCI が 1 未満（平均以下）だからといって，FWCI が「低い」とは言えません。</li>
+<li><strong>論文数が少ない機関ほど，少数の論文で平均が大きく動く。</strong>1本の論文が平均に与える影響はおおよそ「その論文の FWCI ÷ 機関の論文数」です。例えば FWCI 500 の論文が1本あると，論文 1,000 本の機関では平均が約 0.5 上がりますが，10,000 本の機関では約 0.05 です。</li>
+<li><strong>大規模共著論文はまるごと数えられる。</strong>数百〜数千名が著者に並ぶ国際共同研究（疾病負荷研究，大型ゲノム研究，診療ガイドラインなど）は極端に引用されやすい一方，各機関の貢献はごく一部です。それでも平均 FWCI では，著者が1名参加しているだけの機関にも論文1本分がそのまま加わります（フルカウント）。</li>
+<li><strong>直近の論文は値が不安定。</strong>被引用は出版年を含む4年間で数えるため，出版から日が浅い論文の FWCI は暫定値で，今後大きく変わることがあります。</li>
 </ul>
-<p>このため、機関の FWCI は、平均だけでなく、中央値、被引用上位10%論文の割合、上位論文や大規模共著を除いた平均、機関の論文規模なども加味しながらその意味を考える必要があります。（機関 FWCI（平均） の数値一つだけを取り上げて何か言えると思うのは、はっきり言えば愚かです。）</p>
+<p>このため，機関の FWCI は，平均だけでなく，中央値，被引用上位10%論文の割合，上位論文や大規模共著を除いた平均，機関の論文規模なども加味しながらその意味を考える必要があります。（機関 FWCI（平均）の数値一つだけを取り上げて何か言えると思うのは，はっきり言えば愚かです。）</p>
 
 <h3>OpenAlex の FWCI</h3>
 <ul>
-<li>OpenAlex は論文ごとに <span class="mono">fwci</span> を提供しています。OpenAlex のヘルプによれば、被引用は出版年とその後3年間（計4年間）で数え、期待値は同じ出版年・文献タイプ・サブフィールドの論文の平均です。サブフィールドは掲載誌ではなく論文自体の内容から判定した主トピックによります。</li>
-<li><strong>全論文に付くわけではありません。</strong>主トピックが割り当てられていない論文や一部の文献タイプでは <span class="mono">fwci</span> が空（null）です。結果の「文献タイプ・FWCI の付与状況」で、どこが欠けているかを確認できます。このツールの平均は FWCI が付いている論文だけで計算します。</li>
-<li>FWCI とは別に、外れ値に強い指標として「被引用上位10%論文の割合」も併記します。OpenAlex が論文ごとに付けている <span class="mono">citation_normalized_percentile</span>（同じ出版年・文献タイプ・サブフィールドの論文の中での被引用数の順位）のうち、上位10%に入るという判定（<span class="mono">is_in_top_10_percent</span>）が付いた論文の割合です。世界全体では定義上 10% になるので、10% を超えれば平均より多く引用されていることを意味します。1本の論文が何千回引用されても「上位10%に入った1本」としか数えないため、平均 FWCI のように少数の論文で大きく動くことがありません。同じ考え方の指標（PP(top 10%)）は、CWTS ライデン・ランキングで主指標として使われています。</li>
+<li>OpenAlex は論文ごとに <span class="mono">fwci</span> を提供しています。OpenAlex のヘルプによれば，被引用は出版年とその後3年間（計4年間）で数え，期待値は同じ出版年・文献タイプ・サブフィールドの論文の平均です。サブフィールドは掲載誌ではなく論文自体の内容から判定した主トピックによります。</li>
+<li><strong>全論文に付くわけではありません。</strong>主トピックが割り当てられていない論文や一部の文献タイプでは <span class="mono">fwci</span> が空（null）です。結果の「文献タイプ・FWCI の付与状況」で，どこが欠けているかを確認できます。このツールの平均は FWCI が付いている論文だけで計算します。</li>
+<li>FWCI とは別に，外れ値に強い指標として「被引用上位10%論文の割合」も併記します。OpenAlex が論文ごとに付けている <span class="mono">citation_normalized_percentile</span>（同じ出版年・文献タイプ・サブフィールドの論文の中での被引用数の順位）のうち，上位10%に入るという判定（<span class="mono">is_in_top_10_percent</span>）が付いた論文の割合です。世界全体では定義上 10% になるので，10% を超えれば平均より多く引用されていることを意味します。1本の論文が何千回引用されても「上位10%に入った1本」としか数えないため，平均 FWCI のように少数の論文で大きく動くことがありません。同じ考え方の指標（PP(top 10%)）は，CWTS ライデン・ランキングで主指標として使われています。</li>
 </ul>
 
 <h3>SciVal など他のデータベースの値とは一致しない</h3>
-<p>計算の考え方は同じでも、次の点が違うため、同じ機関・同じ期間でも数値は一致しません。</p>
+<p>計算の考え方は同じでも，次の点が違うため，同じ機関・同じ期間でも数値は一致しません。</p>
 <ul>
 <li>収録論文の範囲（Scopus・Web of Science・OpenAlex で異なる）</li>
-<li>分野の分類（例: Scopus は掲載誌単位の ASJC 分類、OpenAlex は論文単位のサブフィールド）。同じ論文でも基準となる分野が変わり、FWCI が大きく変わることがあります。</li>
-<li>機関の範囲（附属病院・研究所を含むか、所属表記の名寄せ）。各データベースの機関定義によります。</li>
+<li>分野の分類（例: Scopus は掲載誌単位の ASJC 分類，OpenAlex は論文単位のサブフィールド）。同じ論文でも基準となる分野が変わり，FWCI が大きく変わることがあります。</li>
+<li>機関の範囲（附属病院・研究所を含むか，所属表記の名寄せ）。各データベースの機関定義によります。</li>
 <li>集計した時点（被引用は日々増えます）</li>
 </ul>
-<p>このツールで確かめられるのは、「平均が少数の論文に押し上げられていないか」「どの分野・どの論文が強みになっているか」といった、表に出ている単純な数値のいわば、"内幕"です。</p>
+<p>このツールで確かめられるのは，「平均が少数の論文に押し上げられていないか」「どの分野・どの論文が強みになっているか」といった，表に出ている単純な数値のいわば，"内幕"です。</p>
 
 <h3>機関の指定について</h3>
 <ul>
-<li>OpenAlex では、大学と附属病院・研究所が別の機関として登録されていることがよくあります。検索結果の「関連機関」から確認し、含める場合と含めない場合を比べてください。「下位機関も含める」にチェックすると、OpenAlex 上で子機関として登録されている機関もまとめて対象にします。</li>
-<li>複数の機関 ID を指定した場合、<strong>いずれかの機関の著者を含む論文</strong>を1回ずつ数えます（重複は除外）。</li>
+<li>OpenAlex では，大学と附属病院・研究所が別の機関として登録されていることがよくあります。検索結果の「関連機関」から確認し，含める場合と含めない場合を比べてください。「下位機関も含める」にチェックすると，OpenAlex 上で子機関として登録されている機関もまとめて対象にします。</li>
+<li>複数の機関 ID を指定した場合，<strong>いずれかの機関の著者を含む論文</strong>を1回ずつ数えます（重複は除外）。</li>
 </ul>
 </details>
 
 <details style="margin-top:8px">
 <summary><strong>このツールの仕組みと制限</strong></summary>
 <ul>
-<li>OpenAlex API の <span class="mono">/works</span> を、機関 ID と出版年で絞り込んで全件取得し、ブラウザ内で集計します。</li>
-<li><strong>API キーなしでも使えます</strong>が、同じ IP アドレスからの利用で1日の無料枠を共有し、取得できるのは1回 10,000 件までです。それを超える機関は、<a href="https://openalex.org/settings/api" target="_blank" rel="noopener">OpenAlex の無料 API キー</a>を「API キー」欄に入れてください。キーはこのブラウザ内にだけ保存され、OpenAlex への問い合わせにのみ使われます。</li>
-<li>OpenAlex の一覧取得では著者が先頭 100 名までしか返らないため、著者 100 名以上の論文は1件ずつ全著者を取り直して「指定機関の著者数」「筆頭・最終・責任著者か」を判定します。</li>
-<li>結果は取得した時点の OpenAlex のデータです。被引用数やデータの修正により、日によって数値が変わります。</li>
-<li>条件はページの URL に入るので、URL を共有すれば同じ条件で集計できます（下の「URL で指定できる条件」「使用例」参照）。</li>
+<li>OpenAlex API の <span class="mono">/works</span> を，機関 ID と出版年で絞り込んで全件取得し，ブラウザ内で集計します。</li>
+<li><strong>API キーなしでも使えます</strong>が，同じ IP アドレスからの利用で1日の無料枠を共有し，取得できるのは1回 10,000 件までです。それを超える機関は，<a href="https://openalex.org/settings/api" target="_blank" rel="noopener">OpenAlex の無料 API キー</a>を「API キー」欄に入れてください。キーはこのブラウザ内にだけ保存され，OpenAlex への問い合わせにのみ使われます。</li>
+<li>OpenAlex の一覧取得では著者が先頭 100 名までしか返らないため，著者 100 名以上の論文は1件ずつ全著者を取り直して「指定機関の著者数」「筆頭・最終・責任著者か」を判定します。</li>
+<li>結果は取得した時点の OpenAlex のデータです。被引用数やデータの修正により，日によって数値が変わります。</li>
+<li>条件はページの URL に入るので，URL を共有すれば同じ条件で集計できます（下の「URL で指定できる条件」「使用例」参照）。</li>
 </ul>
 </details>
 
@@ -164,9 +164,9 @@ td.title{min-width:280px;max-width:460px}
 
 <details style="margin-top:8px">
 <summary><strong>使用例</strong></summary>
-<p class="small muted" style="margin-top:8px">リンクを開くと、その条件で集計を始めます。</p>
+<p class="small muted" style="margin-top:8px">リンクを開くと，その条件で集計を始めます。</p>
 <ul class="small" style="padding-left:1.2em;margin:0">
-<li><a href="?ids=I4210092806&amp;from=2021&amp;to=2025&amp;run=1">公表された機関 FWCI の中身を確かめる</a>: 聖路加国際大学、2021–2025年。AERA ムック『大学ランキング2027』で FWCI 2.23（SciVal、2026年1月時点）と紹介された機関です。</li>
+<li><a href="?ids=I4210092806&amp;from=2021&amp;to=2025&amp;run=1">公表された機関 FWCI の中身を確かめる</a>: 聖路加国際大学，2021–2025年。AERA ムック『大学ランキング2027』で FWCI 2.23（SciVal，2026年1月時点）と紹介された機関です。</li>
 <li><a href="?ids=I4210092806,I4210087594&amp;from=2021&amp;to=2025&amp;run=1">附属病院を含めた場合と比べる</a>: 聖路加国際大学＋聖路加国際病院。</li>
 <li><a href="?ids=I160046202&amp;from=2021&amp;to=2025&amp;run=1">同じ条件で別の機関を見る</a>: 滋賀医科大学（同ランキングの値 1.76）。</li>
 <li><a href="?ids=I4210092806&amp;from=2021&amp;to=2025&amp;types=article%7Creview&amp;run=1">文献タイプを絞る</a>: article と review だけで集計。</li>
@@ -212,7 +212,7 @@ td.title{min-width:280px;max-width:460px}
     <div><label for="apikey">OpenAlex API キー</label><input type="text" id="apikey" class="mono" autocomplete="off"></div>
     <div><label for="mailto">連絡先メール（polite pool 用）</label><input type="text" id="mailto" autocomplete="off"></div>
   </div>
-  <p class="small muted">キーとメールはこのブラウザ内にだけ保存され、OpenAlex への問い合わせにのみ使われます。</p>
+  <p class="small muted">キーとメールはこのブラウザ内にだけ保存され，OpenAlex への問い合わせにのみ使われます。</p>
 </details>
 <div class="inline" style="margin-top:16px">
   <button id="runBtn" type="button">論文を取得して集計</button>
@@ -229,7 +229,7 @@ td.title{min-width:280px;max-width:460px}
 <script>
 "use strict";
 const API = "https://api.openalex.org";
-const LARGE = 100; // この著者数以上を「大規模共著」とみなす（一覧取得では著者が最大100名で打ち切られるので、該当論文は個別に取り直す）
+const LARGE = 100; // この著者数以上を「大規模共著」とみなす（一覧取得では著者が最大100名で打ち切られるので，該当論文は個別に取り直す）
 const SELECT = "id,doi,display_name,publication_year,type,fwci,cited_by_count,citation_normalized_percentile,authorships,primary_location,primary_topic";
 const $ = s => document.querySelector(s);
 /* 中止ボタン（signal）で待ち時間も打ち切れる sleep */
@@ -282,7 +282,7 @@ function renderChips(){
   store.set("insts", insts);
   $("#chips").innerHTML = insts.length ? insts.map((x,i) =>
     `<span class="chip"><span class="mono">${esc(x.id)}</span>${esc(x.name)}<button type="button" data-del="${i}" aria-label="削除">✕</button></span>`).join("")
-    : '<span class="small muted">まだ選ばれていません。機関名で検索するか、ID を直接入力してください。</span>';
+    : '<span class="small muted">まだ選ばれていません。機関名で検索するか，ID を直接入力してください。</span>';
 }
 function addInst(id, name){
   id = shortId(id); if (!/^I\d+$/.test(id)) return false;
@@ -379,7 +379,7 @@ async function fetchWorks(ids, years, types, lineage, onProgress, signal){
     const data = await apiGet("/works", params, signal);
     if (total == null){
       total = data.meta?.count ?? 0;
-      if (!useCursor && total > 10000) throw new Error(`対象が ${num(total)} 件あり、API キーなしで取得できる 10,000 件を超えています。API キーを入力してください。`);
+      if (!useCursor && total > 10000) throw new Error(`対象が ${num(total)} 件あり，API キーなしで取得できる 10,000 件を超えています。API キーを入力してください。`);
     }
     const res = data.results || [];
     works.push(...res);
@@ -462,7 +462,7 @@ async function run(){
       $("#status").textContent = `取得中… ${num(got)} / ${num(total)} 件`;
       $("#prog div").style.width = total ? (100*got/total) + "%" : "100%";
     }, ctl.signal);
-    // 一覧取得では著者が先頭100名で打ち切られるため、該当論文だけ1件ずつ全著者を取り直す
+    // 一覧取得では著者が先頭100名で打ち切られるため，該当論文だけ1件ずつ全著者を取り直す
     const trunc = works.filter(w => (w.authorships || []).length >= LARGE);
     for (let i = 0; i < trunc.length; i++){
       $("#status").textContent = `大規模共著論文の全著者を取得中… ${i+1} / ${trunc.length} 件`;
@@ -518,12 +518,12 @@ function render(R){
       <div class="tile"><div class="k">FWCI ≥ 1 の割合</div><div class="v">${pct(S.ge1)}</div><div class="s">世界平均以上の論文</div></div>
       <div class="tile"><div class="k">被引用上位10%論文の割合</div><div class="v">${pct(S.top10)}</div><div class="s">世界全体では定義上 10%。外れ値に強い指標</div></div>
     </div>
-    <p class="small muted" style="margin:10px 0 0">平均と中央値の差が大きい場合、一部の高被引用論文に平均が押し上げられている可能性があります。下の「上位論文の影響」を確認してください。</p>
+    <p class="small muted" style="margin:10px 0 0">平均と中央値の差が大きい場合，一部の高被引用論文に平均が押し上げられている可能性があります。下の「上位論文の影響」を確認してください。</p>
   </section>
 
   <section class="card">
     <h2>上位論文の影響</h2>
-    <p class="small muted">FWCI の高い順に論文を除いていくと平均がどう変わるか。上位数本で平均が大きく下がる場合、機関の FWCI はその数本に依存しています。</p>
+    <p class="small muted">FWCI の高い順に論文を除いていくと平均がどう変わるか。上位数本で平均が大きく下がる場合，機関の FWCI はその数本に依存しています。</p>
     <div class="tablewrap"><table>
       <thead><tr><th class="l">条件</th><th>論文数</th><th>平均 FWCI</th><th>除いた論文が FWCI 合計に占める割合</th></tr></thead>
       <tbody>
@@ -571,7 +571,7 @@ function render(R){
       <button type="button" class="sub" id="dlWith">FWCI あり論文 CSV</button>
       <button type="button" class="sub" id="dlNull">FWCI なし論文 CSV</button>
     </div>
-    <p class="small muted" style="margin-top:6px">CSV は UTF-8（BOM 付き）で、Excel でそのまま開けます。</p>
+    <p class="small muted" style="margin-top:6px">CSV は UTF-8（BOM 付き）で，Excel でそのまま開けます。</p>
   </section>`;
   $("#results").innerHTML = html;
 
@@ -599,8 +599,8 @@ function breakdown(rows, k, S){
   const maxC = Math.max(...list.map(x => x.contrib || 0), 1e-9);
   let pre = "";
   if (k === "year") pre = `<div class="chart" id="chYear" style="max-width:640px;margin-bottom:12px"></div>`;
-  if (k === "type") pre = `<p class="small muted">FWCI は全論文に付くわけではありません。「FWCI あり」の割合が低いタイプ・年は、平均の計算から外れています。主トピックがない論文は FWCI が付かないことが多いです。</p>`;
-  if (k === "field" || k === "subfield") pre = `<p class="small muted">分野は OpenAlex の主トピック（primary topic）による分類で、SciVal（ASJC）とは異なります。「FWCI 合計への寄与」が大きい分野が機関の平均を支えています。</p>`;
+  if (k === "type") pre = `<p class="small muted">FWCI は全論文に付くわけではありません。「FWCI あり」の割合が低いタイプ・年は，平均の計算から外れています。主トピックがない論文は FWCI が付かないことが多いです。</p>`;
+  if (k === "field" || k === "subfield") pre = `<p class="small muted">分野は OpenAlex の主トピック（primary topic）による分類で，SciVal（ASJC）とは異なります。「FWCI 合計への寄与」が大きい分野が機関の平均を支えています。</p>`;
   if (k === "source") pre = `<p class="small muted">FWCI 合計への寄与が大きい順に上位 40 誌。</p>`;
   let extra = "";
   if (k === "type"){
@@ -678,7 +678,7 @@ function drawLorenz(el, fv){
   const X = x => m.l + iw*x, Y = y => m.t + ih - ih*y;
   const step = Math.max(1, Math.floor(n/400));
   const path = pts.filter((p,i) => i % step === 0 || i === n).map((p,i) => `${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
-  let s = `<h3>FWCI 合計の集中度</h3><div class="small muted">上位 x% の論文が FWCI 合計の何%を占めるか（点線は均等な場合）。右下の値はジニ係数（0 は均等、1 に近いほど少数の論文に集中）</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FWCI 合計の集中度">`;
+  let s = `<h3>FWCI 合計の集中度</h3><div class="small muted">上位 x% の論文が FWCI 合計の何%を占めるか（点線は均等な場合）。右下の値はジニ係数（0 は均等，1 に近いほど少数の論文に集中）</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FWCI 合計の集中度">`;
   for (const t of [0,.25,.5,.75,1]){
     s += `<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t*100}%</text>`;
     s += `<text x="${X(t)}" y="${H-m.b+16}" text-anchor="middle">${t*100}%</text>`;
